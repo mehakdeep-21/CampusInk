@@ -1,0 +1,3 @@
+/* React application overrides. Original CampusInk styles remain in /legacy/css. */
+.legacy-page { min-height: 100vh; }
+.frame-index { display: none !important; }

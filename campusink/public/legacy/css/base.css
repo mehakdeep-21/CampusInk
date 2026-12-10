@@ -1,0 +1,698 @@
+/* ============================================================
+   CampusInk — base.css
+   Design tokens, reset, typography, layout primitives, utilities
+   ============================================================ */
+
+/* ---------- 1. Design Tokens ---------- */
+:root {
+  /* Surfaces */
+  --bg-0: #050505;
+  --bg-1: #0a0a0a;
+  --bg-2: #111111;
+  --bg-3: #17171b;
+
+  /* Accents */
+  --blue: #4da8ff;
+  --purple: #8b5cf6;
+  --pink: #d946ef;
+  --emerald: #00e676;
+  --orange: #f59e0b;
+
+  /* Text — contrast checked against --bg-0 (#050505):
+     --text 18.9:1 · --muted 7.9:1 · --faint 5.8:1, all clearing WCAG AA
+     for the small label sizes --faint is used at. */
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --faint: #7a8aa3;
+
+  /* Glass system */
+  --glass: rgba(255, 255, 255, 0.035);
+  --glass-strong: rgba(255, 255, 255, 0.06);
+  --stroke: rgba(255, 255, 255, 0.09);
+  --stroke-strong: rgba(255, 255, 255, 0.16);
+
+  /* Glow */
+  --glow-purple: 0 0 60px -10px rgba(139, 92, 246, 0.55);
+  --glow-blue: 0 0 60px -10px rgba(77, 168, 255, 0.5);
+  --glow-pink: 0 0 60px -10px rgba(217, 70, 239, 0.5);
+  --shadow-soft: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+
+  /* Type */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Fluid scale */
+  --step--1: clamp(0.78rem, 0.74rem + 0.2vw, 0.88rem);
+  --step-0: clamp(0.94rem, 0.9rem + 0.2vw, 1.05rem);
+  --step-1: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem);
+  --step-2: clamp(1.45rem, 1.25rem + 1vw, 2.1rem);
+  --step-3: clamp(1.9rem, 1.5rem + 2vw, 3.2rem);
+  --step-4: clamp(2.6rem, 1.7rem + 4.2vw, 5.6rem);
+  --step-5: clamp(3.2rem, 1.6rem + 7vw, 9rem);
+
+  /* Rhythm */
+  --gutter: clamp(1.15rem, 4vw, 3rem);
+  --section-y: clamp(5rem, 12vh, 10rem);
+  --maxw: 1400px;
+  --radius: 22px;
+  --radius-lg: 30px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layers */
+  --z-bg: 0;
+  --z-content: 10;
+  --z-nav: 200;
+  --z-cursor: 900;
+  --z-overlay: 1000;
+}
+
+/* ---------- 2. Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto; /* Lenis owns scrolling */
+  /* `clip` rather than `hidden`: it kills sideways scroll without turning the
+     root into a scroll container, so position:sticky and ScrollTrigger pinning
+     keep working. Entrance tweens that start off-screen to the right (the FAQ
+     slide-in, for one) would otherwise widen the page until they play. */
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg-0);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* Lenis requirements */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* Selection + focus */
+::selection {
+  background: rgba(139, 92, 246, 0.4);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-0);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--purple), var(--blue));
+  border-radius: 99px;
+}
+
+/* ---------- 3. Typography ---------- */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.display {
+  font-size: var(--step-5);
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.045em;
+}
+
+.h-sec {
+  font-size: var(--step-4);
+  text-transform: uppercase;
+  line-height: 0.88;
+}
+
+.h-card {
+  font-size: var(--step-1);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.lede {
+  font-size: var(--step-1);
+  color: var(--muted);
+  max-width: 56ch;
+  line-height: 1.55;
+}
+
+/* Small-caps index label — borrowed rhythm from the reference's sidebar list */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--faint);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--purple));
+}
+
+/* Gradient + outline text treatments */
+.grad-text {
+  /* inline-block so a transform applies — transforms are ignored on
+     non-replaced inline boxes, and the hero slides this element as a whole. */
+  display: inline-block;
+  background: linear-gradient(100deg, var(--blue), var(--purple) 45%, var(--pink));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradSlide 8s linear infinite;
+}
+
+@keyframes gradSlide {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.ghost-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(248, 250, 252, 0.28);
+}
+
+/* ---------- 4. Layout ---------- */
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--section-y);
+  z-index: var(--z-content);
+}
+
+.sec-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  max-width: 900px;
+}
+
+.grid {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.6rem);
+}
+
+/* ---------- 5. Ambience: blobs, grain, rays, dividers ---------- */
+/* Blur radius is a direct multiplier on cost for elements this large, and
+   these are radial gradients that are already soft — 60px is visually
+   indistinguishable from 90px here and noticeably cheaper to composite.
+
+   No `will-change` by default: promoting four huge blurred layers costs
+   real GPU memory, and they only move while .blob--drift is applied. */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: var(--z-bg);
+}
+
+/* Composited drift — transform only, so the blurred texture is rasterized
+   once and then just moved by the GPU. Replaces a scroll-scrubbed tween
+   that forced a re-raster every frame. */
+@keyframes blobDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  33%  { transform: translate3d(4%, -6%, 0) scale(1.06); }
+  66%  { transform: translate3d(-3%, 4%, 0) scale(0.97); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.blob--drift {
+  will-change: transform;
+  animation: blobDrift 28s var(--ease-inout) infinite;
+}
+
+/* Stop the drift entirely once the hero is off screen. */
+.bg-idle .blob--drift {
+  animation-play-state: paused;
+}
+
+.blob--purple {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.75), transparent 70%);
+}
+.blob--blue {
+  background: radial-gradient(circle, rgba(77, 168, 255, 0.6), transparent 70%);
+}
+.blob--pink {
+  background: radial-gradient(circle, rgba(217, 70, 239, 0.55), transparent 70%);
+}
+
+/* Film grain over the whole page — keeps flat blacks from banding.
+   `inset` only needs to exceed the largest jitter in grainShift below (3%).
+   It was -50% here, i.e. a fixed layer four times the viewport area being
+   repainted continuously — pure waste. -6% covers the movement exactly. */
+.grain {
+  position: fixed;
+  inset: -6%;
+  pointer-events: none;
+  z-index: 400;
+  opacity: 0.035;
+  will-change: transform;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grainShift 0.8s steps(4) infinite;
+}
+
+@keyframes grainShift {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-3%, 2%);
+  }
+  50% {
+    transform: translate(2%, -3%);
+  }
+  75% {
+    transform: translate(-2%, -2%);
+  }
+  100% {
+    transform: translate(3%, 3%);
+  }
+}
+
+/* Light rays sweeping from the top — the reference's key lighting cue */
+.rays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+  mask-image: linear-gradient(#000 20%, transparent 85%);
+}
+
+.rays span {
+  position: absolute;
+  top: -30%;
+  width: 1px;
+  height: 130%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(139, 92, 246, 0.5),
+    transparent
+  );
+  filter: blur(0.5px);
+  animation: raySweep 9s var(--ease-inout) infinite;
+}
+
+.rays span:nth-child(1) {
+  left: 18%;
+  animation-delay: 0s;
+}
+.rays span:nth-child(2) {
+  left: 42%;
+  animation-delay: 2.2s;
+  background: linear-gradient(180deg, transparent, rgba(77, 168, 255, 0.45), transparent);
+}
+.rays span:nth-child(3) {
+  left: 67%;
+  animation-delay: 4s;
+}
+.rays span:nth-child(4) {
+  left: 86%;
+  animation-delay: 6s;
+  background: linear-gradient(180deg, transparent, rgba(217, 70, 239, 0.4), transparent);
+}
+
+/* `.bg-idle` is set on the hero when it scrolls out of view (see
+   suspendHeroBackgroundOffscreen in home.js). Nothing here is visible at
+   that point, so stop animating it. */
+.bg-idle .rays span,
+.bg-idle .blob {
+  animation-play-state: paused;
+  visibility: hidden;
+}
+
+@keyframes raySweep {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10%) scaleY(0.6);
+  }
+  40% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0;
+    transform: translateY(10%) scaleY(1);
+  }
+}
+
+/* Animated SVG divider between sections */
+.divider {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  overflow: visible;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.13) 30%,
+    rgba(255, 255, 255, 0.13) 70%,
+    transparent
+  );
+}
+
+.divider::after {
+  content: "";
+  position: absolute;
+  inset-block: -1px;
+  left: 0;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, var(--purple), var(--blue), transparent);
+  filter: blur(1px);
+  animation: dividerRun 6s linear infinite;
+}
+
+@keyframes dividerRun {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(500%);
+  }
+}
+
+/* Procedural "nebula" artwork — replaces stock photography and keeps the
+   whole build self-contained. Each instance re-colours via --c1/--c2/--c3. */
+.art {
+  --c1: var(--purple);
+  --c2: var(--pink);
+  --c3: var(--blue);
+  position: relative;
+  overflow: hidden;
+  background-color: #08080c;
+  background-image: radial-gradient(
+      55% 65% at 22% 28%,
+      color-mix(in srgb, var(--c1) 90%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      50% 60% at 78% 38%,
+      color-mix(in srgb, var(--c2) 80%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 70% at 50% 92%,
+      color-mix(in srgb, var(--c3) 75%, transparent),
+      transparent 65%
+    ),
+    conic-gradient(from 210deg at 60% 40%, transparent, rgba(255, 255, 255, 0.14), transparent 40%);
+  background-size: 160% 160%, 150% 150%, 170% 170%, 200% 200%;
+  background-position: 0% 0%, 100% 0%, 50% 100%, 50% 50%;
+  filter: saturate(1.15) contrast(1.05);
+  transition: transform 0.9s var(--ease-out), filter 0.6s ease;
+}
+
+/* Speckled star-field over the nebula.
+   Plain opacity rather than mix-blend-mode: a blend mode forces the whole
+   card into a slower compositing path, and with 12 of these on the page the
+   difference is measurable. The look is near-identical. */
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E");
+  opacity: 0.32;
+}
+
+/* soft inner vignette so text stays legible over the art */
+.art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(5, 5, 5, 0.15), rgba(5, 5, 5, 0.8));
+}
+
+/* ---------- 6. Utilities ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link for keyboard users */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  translate: -50% -120%;
+  z-index: 1100;
+  padding: 0.8rem 1.4rem;
+  background: var(--purple);
+  color: #fff;
+  border-radius: 0 0 12px 12px;
+  font-weight: 600;
+  transition: translate 0.3s var(--ease-out);
+}
+.skip-link:focus {
+  translate: -50% 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  align-items: center;
+}
+.gap-sm {
+  gap: 0.6rem;
+}
+.gap-md {
+  gap: 1.1rem;
+}
+.gap-lg {
+  gap: 2rem;
+}
+.mt-lg {
+  margin-top: 2.5rem;
+}
+.center {
+  text-align: center;
+  align-items: center;
+}
+.hidden {
+  display: none !important;
+}
+
+/* Elements GSAP will reveal — hidden by default, but only when JS is present,
+   so the page degrades to fully readable content without scripts. */
+.js .reveal-init {
+  opacity: 0;
+}
+
+/* ============================================================
+   7. Theme engine hooks
+
+   theme.js writes the palette tokens directly onto :root, so the whole
+   stylesheet re-themes with no extra rules. What it cannot express as a
+   single custom property is handled here: the type scale multiplier, the
+   card treatment, and the motion switch.
+   ============================================================ */
+
+:root {
+  --font-scale: 1;
+  --anim-scale: 1;
+}
+
+/* Every fluid step is multiplied, so one setting rescales the whole page
+   without touching a single component. */
+body {
+  font-size: calc(var(--step-0) * var(--font-scale));
+}
+.display { font-size: calc(var(--step-5) * var(--font-scale)); }
+.h-sec { font-size: calc(var(--step-4) * var(--font-scale)); }
+.h-card { font-size: calc(var(--step-1) * var(--font-scale)); }
+.lede { font-size: calc(var(--step-1) * var(--font-scale)); }
+.hero__title { font-size: calc(var(--step-5) * var(--font-scale)); }
+
+/* ---- card style ---- */
+/* "solid" trades the translucency for an opaque surface — better on low-end
+   GPUs and for anyone who finds the glass hard to read. */
+:root[data-card-style="solid"] .glass,
+:root[data-card-style="solid"] .tcard,
+:root[data-card-style="solid"] .float-card {
+  background: var(--bg-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* "outline" strips the fill entirely and leans on the border. */
+:root[data-card-style="outline"] .glass,
+:root[data-card-style="outline"] .tcard,
+:root[data-card-style="outline"] .float-card {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: var(--stroke-strong);
+}
+
+:root[data-card-style="outline"] .glass::before {
+  opacity: 0.35;
+}
+
+/* ---- light themes ----
+   The design assumes light-on-dark. On a light palette the ambient effects
+   read as dirt, so they are dialled back rather than recoloured. */
+:root[data-theme-mode="light"] .grain { opacity: 0.02; }
+:root[data-theme-mode="light"] .rays { opacity: 0.35; }
+:root[data-theme-mode="light"] .blob { opacity: 0.28; }
+/* .art is deliberately NOT themed — it stands in for photography, and a photo
+   does not invert with the palette. Its ::before vignette exists so the white
+   overlay text (.flow__num, .flow__eyebrow, card meta) stays legible. Light
+   mode used to flip that vignette white, which washed the artwork out from
+   under text that is still white — so the vignette stays dark in every theme. */
+:root[data-theme-mode="light"] .ghost-text,
+:root[data-theme-mode="light"] .footer__wordmark {
+  -webkit-text-stroke-color: rgba(11, 16, 32, 0.18);
+}
+:root[data-theme-mode="light"] .cursor,
+:root[data-theme-mode="light"] .cursor-ring {
+  mix-blend-mode: normal;
+  background: var(--purple);
+  border-color: var(--purple);
+}
+
+/* ---- motion switch ----
+   Set by theme.js from the user's saved preference. Deliberately identical in
+   effect to the prefers-reduced-motion block below, so the in-app control and
+   the OS setting behave the same way. */
+:root[data-reduced-motion="true"] *,
+:root[data-reduced-motion="true"] *::before,
+:root[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-reduced-motion="true"] .grain,
+:root[data-reduced-motion="true"] .rays {
+  display: none;
+}
+
+:root[data-reduced-motion="true"] .js .reveal-init {
+  opacity: 1 !important;
+}
+
+/* ---------- 8. Reduced motion (OS preference) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js .reveal-init {
+    opacity: 1 !important;
+  }
+  .grain,
+  .rays {
+    display: none;
+  }
+}

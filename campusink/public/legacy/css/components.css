@@ -1,0 +1,1756 @@
+/* ============================================================
+   CampusInk — components.css
+   Loader · cursor · nav · buttons · glass cards · forms ·
+   toast · marquee · accordion · footer · page transition
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Preloader
+   ------------------------------------------------------------ */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  background: var(--bg-0);
+}
+
+.loader__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+  width: min(90vw, 420px);
+}
+
+.loader__mark {
+  width: 96px;
+  height: 96px;
+}
+
+.loader__word {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  overflow: hidden;
+  display: flex;
+}
+
+.loader__word span {
+  display: inline-block;
+  will-change: transform;
+}
+
+.loader__bar {
+  width: 100%;
+  height: 2px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.loader__fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--blue), var(--purple), var(--pink));
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.9);
+}
+
+.loader__meta {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* Curtain panels that split away when loading completes */
+.loader__curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  pointer-events: none;
+}
+.loader__curtain i {
+  flex: 1;
+  background: var(--bg-0);
+  transform-origin: bottom;
+}
+
+/* ------------------------------------------------------------
+   2. Custom cursor + spotlight
+   ------------------------------------------------------------ */
+.cursor,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: var(--z-cursor);
+  border-radius: 50%;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+
+.cursor {
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  margin: -3.5px 0 0 -3.5px;
+}
+
+/* Fixed 40px box, resized by `scale` only. The previous version animated
+   width/height/margin, which reflows this layer on every hover state change
+   — the one thing a cursor must never do. */
+.cursor-ring {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  transition: scale 0.35s var(--ease-out), background 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out);
+}
+
+/* grows over buttons */
+body.cursor-grow .cursor-ring {
+  scale: 1.95;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  border-color: transparent;
+}
+
+/* squashes into a bar over links */
+body.cursor-link .cursor-ring {
+  scale: 0.35;
+  /* var(--text), not #fff — this rule ties on specificity with the light-mode
+     override in base.css and wins on order, so a literal white would make the
+     cursor invisible on a light palette. */
+  background: var(--text);
+  border-color: transparent;
+}
+
+/* Mouse spotlight — a soft light that follows the pointer */
+.spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.14), transparent 62%);
+  transition: opacity 0.6s ease;
+  will-change: transform;
+}
+body.spot-on .spotlight {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor,
+  .cursor-ring,
+  .spotlight {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------
+   3. Navigation
+   ------------------------------------------------------------ */
+.nav {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: var(--z-nav);
+  padding-block: 1.35rem;
+  transition: padding 0.5s var(--ease-out), background 0.5s ease,
+    backdrop-filter 0.5s ease, border-color 0.5s ease;
+  border-bottom: 1px solid transparent;
+}
+
+.nav.is-stuck {
+  padding-block: 0.7rem;
+  background: color-mix(in srgb, var(--bg-1) 62%, transparent);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-bottom-color: var(--stroke);
+}
+
+.nav__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+/* Brand */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.22rem;
+  letter-spacing: -0.03em;
+}
+
+.brand__glyph {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(140deg, var(--purple), var(--blue));
+  box-shadow: var(--glow-purple);
+  font-size: 0.95rem;
+  color: #fff;
+  transition: transform 0.5s var(--ease-spring);
+}
+.brand:hover .brand__glyph {
+  transform: rotate(-12deg) scale(1.08);
+}
+
+/* Link capsule — echoes the reference's pill nav */
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem;
+  border-radius: 99px;
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.nav__link {
+  position: relative;
+  padding: 0.5rem 1.05rem;
+  border-radius: 99px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.nav__link::after {
+  content: "";
+  position: absolute;
+  left: 1.05rem;
+  right: 1.05rem;
+  bottom: 0.3rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--blue), var(--pink));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.nav__link:hover,
+.nav__link[aria-current="page"] {
+  color: var(--text);
+}
+
+.nav__link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.nav__link[aria-current="page"] {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+/* ---- Account cluster -------------------------------------------------
+   Deliberately outside the nav capsule. Site navigation ("where in the
+   site am I going?") and account actions ("who am I?") are different kinds
+   of thing, so they get different containers, split by a hairline rule.
+   Within the cluster there is a second tier: Sign In is the primary account
+   action, Forgot Password is a recovery link and is sized down to match. */
+.nav__account {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.nav__account-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-right: 1rem;
+  margin-right: -0.15rem;
+  position: relative;
+}
+
+/* the rule that separates account actions from the CTA */
+.nav__account-links::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 1px;
+  height: 20px;
+  background: linear-gradient(180deg, transparent, var(--stroke-strong), transparent);
+}
+
+.nav__account-link {
+  position: relative;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.nav__account-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--blue), var(--pink));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.nav__account-link:hover,
+.nav__account-link[aria-current="page"] {
+  color: var(--text);
+}
+
+.nav__account-link:hover::after,
+.nav__account-link[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Recovery link — a tier below Sign In, not a peer of it */
+.nav__account-link--sub {
+  font-size: 0.78rem;
+  color: var(--faint);
+}
+
+/* Signed-in state replaces the whole cluster */
+.nav__who {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.nav__who b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.nav__who i {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  color: #fff;
+  background: linear-gradient(140deg, var(--purple), var(--blue));
+}
+
+/* Burger */
+.burger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  place-items: center;
+  gap: 5px;
+  flex-direction: column;
+}
+.burger i {
+  display: block;
+  width: 17px;
+  height: 1.5px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: transform 0.4s var(--ease-out), opacity 0.3s ease;
+}
+.burger.is-open i:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+.burger.is-open i:nth-child(2) {
+  opacity: 0;
+}
+.burger.is-open i:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+
+/* Mobile drawer */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  display: grid;
+  place-items: center;
+  /* Two labelled groups make this tall. Short screens (landscape phones,
+     small laptops) need to be able to reach the bottom of it. */
+  overflow-y: auto;
+  padding: 6rem 1.5rem 3rem;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--bg-0) 94%, transparent);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  clip-path: circle(0% at 100% 0%);
+  transition: clip-path 0.8s var(--ease-inout);
+  visibility: hidden;
+}
+.drawer.is-open {
+  clip-path: circle(150% at 100% 0%);
+  visibility: visible;
+}
+.drawer ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+/* Mirror the desktop split: site links, a rule, then account actions. */
+.drawer__group + .drawer__group {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--stroke);
+}
+
+.drawer__label {
+  display: block;
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--faint);
+  text-align: center;
+}
+
+/* Account links sit a size below the main navigation.
+   Needs the extra `.drawer` on the front to outrank the generic `.drawer a`
+   size rule further down this file — same specificity would lose on order. */
+.drawer .drawer__group--account a {
+  font-size: clamp(1.15rem, 4.5vw, 1.75rem);
+}
+.drawer a {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 8vw, 2.8rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  color: var(--muted);
+  transition: color 0.3s ease, transform 0.4s var(--ease-out);
+  display: inline-block;
+}
+.drawer a:hover {
+  color: var(--text);
+  transform: translateX(6px);
+}
+
+@media (max-width: 1180px) {
+  .nav__links,
+  .nav__account-links,
+  .nav__who,
+  .nav__account .btn {
+    display: none;
+  }
+  .burger {
+    display: flex;
+  }
+}
+
+/* ------------------------------------------------------------
+   4. Buttons
+   ------------------------------------------------------------ */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.7rem;
+  border-radius: 99px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.4s var(--ease-out), box-shadow 0.45s var(--ease-out),
+    color 0.35s ease, border-color 0.35s ease;
+}
+
+.btn i {
+  transition: transform 0.45s var(--ease-spring);
+}
+
+.btn:hover i {
+  transform: translateX(3px) rotate(0deg);
+}
+
+/* Primary — gradient fill with a travelling sheen */
+.btn--primary {
+  color: #fff;
+  background: linear-gradient(100deg, var(--purple), var(--blue));
+  box-shadow: 0 10px 34px -12px rgba(139, 92, 246, 0.9);
+}
+
+.btn--primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, var(--pink), var(--purple));
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.btn--primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 55%;
+  left: -70%;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.38),
+    transparent
+  );
+  /* translate, not `left` — animating a positional property on a
+     pseudo-element forces layout on every hover frame. */
+  transform: translateX(0) skewX(-18deg);
+  transition: transform 0.75s var(--ease-out);
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 48px -14px rgba(217, 70, 239, 0.95);
+}
+.btn--primary:hover::before {
+  opacity: 1;
+}
+.btn--primary:hover::after {
+  transform: translateX(340%) skewX(-18deg);
+}
+
+/* Ghost — glass with a gradient border that lights up */
+.btn--ghost {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  border: 1px solid var(--stroke);
+}
+
+.btn--ghost:hover {
+  transform: translateY(-2px);
+  border-color: var(--stroke-strong);
+  box-shadow: var(--glow-blue);
+}
+
+.btn--sm {
+  padding: 0.6rem 1.15rem;
+  font-size: 0.8rem;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+/* Ripple injected by JS on click */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  /* currentColor, not white: on a primary button that resolves to white as
+     before, but on a ghost button it picks up the text colour, so the ripple
+     is still visible on a light palette. */
+  background: color-mix(in srgb, currentColor 38%, transparent);
+  transform: scale(0);
+  animation: rippleOut 0.65s var(--ease-out) forwards;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes rippleOut {
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+/* Text link with animated underline */
+.link-u {
+  position: relative;
+  display: inline-block;
+  color: var(--muted);
+  transition: color 0.3s ease;
+}
+.link-u::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+.link-u:hover {
+  color: var(--text);
+}
+.link-u:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Icon button (bookmark, like, socials) */
+.ibtn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  color: var(--muted);
+  font-size: 0.85rem;
+  transition: transform 0.45s var(--ease-spring), color 0.3s ease,
+    border-color 0.3s ease, box-shadow 0.4s ease, background 0.3s ease;
+}
+
+.ibtn:hover {
+  color: var(--text);
+  transform: translateY(-3px) rotate(8deg);
+  border-color: var(--stroke-strong);
+  box-shadow: var(--glow-purple);
+}
+
+.ibtn.is-active {
+  color: var(--pink);
+  border-color: rgba(217, 70, 239, 0.55);
+  background: rgba(217, 70, 239, 0.12);
+}
+
+.ibtn.is-active.bookmark {
+  color: var(--blue);
+  border-color: rgba(77, 168, 255, 0.55);
+  background: rgba(77, 168, 255, 0.12);
+}
+
+/* one-shot bounce when toggled on */
+@keyframes iconPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35) rotate(-12deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.ibtn.pop i {
+  animation: iconPop 0.5s var(--ease-spring);
+}
+
+/* ------------------------------------------------------------
+   5. Glass card system
+   ------------------------------------------------------------ */
+/* PERFORMANCE NOTE — read before adding `backdrop-filter` anywhere.
+   It is the most expensive property in this stylesheet: every element that
+   uses it makes the browser snapshot and re-blur the whole region behind it
+   on each frame. An earlier revision put it on 75 elements covering ~12
+   viewports of area, which is what made the page stutter.
+
+   It now appears ONLY where there is genuinely moving content behind the
+   glass and the blur actually reads: the nav (page scrolls under it), the
+   mobile drawer, the hero float cards (over Vanta + particles), toasts, the
+   back-to-top button, and the auth card.
+
+   Everywhere else — blog cards, feature cards, tags, ghost buttons — sits on
+   a near-flat dark background where a blur is invisible anyway, so the glass
+   is faked with a translucent gradient, a hairline border and the top-edge
+   highlight below. Same look, a fraction of the cost. */
+.glass {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.058),
+    rgba(255, 255, 255, 0.022)
+  );
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.6s var(--ease-out), border-color 0.5s ease,
+    box-shadow 0.6s var(--ease-out);
+}
+
+/* top edge highlight — reads as light catching the panel rim */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset-inline: 12%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 55%, transparent), transparent);
+  z-index: 3;
+}
+
+.glass:hover {
+  border-color: var(--stroke-strong);
+  box-shadow: 0 26px 70px -30px rgba(139, 92, 246, 0.7);
+}
+
+/* Gradient-border variant using a masked pseudo-element */
+.glass--grad::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, var(--purple), transparent 40%, transparent 60%, var(--blue));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.glass--grad:hover::after {
+  opacity: 1;
+}
+
+/* Blog card */
+.bcard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  /* Containing block for the title link's stretched hit area below. */
+  position: relative;
+}
+
+/* Whole-card click target. The <a> lives in the title (so the accessible name
+   is the headline and the card is one tab stop), and this pseudo-element
+   stretches it over the card. Buttons inside the card are lifted above it by
+   the z-index rules that follow, so bookmark/like still work. */
+.bcard__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.bcard__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Anything interactive has to sit above the card-wide hit area. */
+.bcard__bookmark,
+.bcard .like-btn,
+.bcard__foot .author {
+  position: relative;
+  z-index: 2;
+}
+
+.bcard__link:focus-visible::after {
+  outline: 2px solid var(--accent, #8b5cf6);
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+
+.bcard__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  /* Skip rendering work for cards that are off-screen. Safe here because
+     aspect-ratio fixes the box height from its width, so a skipped subtree
+     can never shift layout or break scroll measurements. Complements — does
+     not replace — loading="lazy" on the featured image, which defers the
+     network fetch while this defers the paint. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
+}
+
+.bcard__media .art {
+  position: absolute;
+  inset: 0;
+}
+
+/* The photo sits on top of .art, which stays in the DOM as its fallback: if
+   the image 404s core.js removes the <img> and the artwork is already there. */
+.bcard__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-out), filter 0.6s ease;
+}
+
+.bcard:hover .bcard__media .art,
+.bcard:hover .bcard__img {
+  transform: scale(1.09);
+  filter: saturate(1.35) contrast(1.1);
+}
+
+.bcard__tag {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  z-index: 4;
+  padding: 0.3rem 0.75rem;
+  border-radius: 99px;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(5, 5, 5, 0.72);
+  border: 1px solid var(--stroke-strong);
+}
+
+.bcard__bookmark {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 4;
+  background: rgba(5, 5, 5, 0.68);
+}
+
+.bcard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.35rem 1.4rem 1.5rem;
+  flex: 1;
+}
+
+.bcard__title {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  transition: color 0.35s ease;
+}
+
+.bcard:hover .bcard__title {
+  color: var(--blue);
+}
+
+.bcard__excerpt {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.bcard__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--stroke);
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.author__avatar {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(140deg, var(--purple), var(--blue));
+}
+
+.author__meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.author__name {
+  font-size: 0.83rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.author__dept {
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.76rem;
+  color: var(--faint);
+}
+
+.stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.stats .like-btn {
+  transition: color 0.3s ease, transform 0.4s var(--ease-spring);
+}
+.stats .like-btn:hover {
+  color: var(--pink);
+  transform: scale(1.12);
+}
+.stats .like-btn.is-liked {
+  color: var(--pink);
+}
+
+/* ------------------------------------------------------------
+   6. Forms
+   ------------------------------------------------------------ */
+.field {
+  position: relative;
+  display: block;
+}
+
+.field__input {
+  width: 100%;
+  padding: 1.4rem 1.1rem 0.6rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  border: 1px solid var(--stroke);
+  color: var(--text);
+  font-size: 0.95rem;
+  transition: border-color 0.35s ease, background 0.35s ease,
+    box-shadow 0.45s var(--ease-out);
+}
+
+.field__input::placeholder {
+  color: transparent;
+}
+
+/* Floating label */
+.field__label {
+  position: absolute;
+  left: 1.1rem;
+  top: 1.05rem;
+  font-size: 0.95rem;
+  color: var(--faint);
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform 0.35s var(--ease-out), color 0.3s ease;
+}
+
+.field__input:focus + .field__label,
+.field__input:not(:placeholder-shown) + .field__label {
+  transform: translateY(-0.72rem) scale(0.74);
+  color: var(--blue);
+}
+
+.field__input:focus {
+  border-color: rgba(77, 168, 255, 0.6);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: 0 0 0 4px rgba(77, 168, 255, 0.09);
+}
+
+/* animated underline that draws on focus */
+.field__line {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--blue), var(--purple), var(--pink));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.55s var(--ease-out);
+  border-radius: 2px;
+}
+
+.field__input:focus ~ .field__line {
+  transform: scaleX(1);
+}
+
+.field select.field__input {
+  appearance: none;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.field select.field__input option {
+  background: var(--bg-2);
+  color: var(--text);
+}
+
+/* selects have no placeholder, so their label sits raised permanently */
+.field--select .field__label {
+  transform: translateY(-0.72rem) scale(0.74);
+}
+
+.field--select::after {
+  content: "\f078";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  position: absolute;
+  right: 1.1rem;
+  top: 1.15rem;
+  font-size: 0.7rem;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.field textarea.field__input {
+  min-height: 118px;
+  resize: vertical;
+  padding-top: 1.6rem;
+  line-height: 1.55;
+}
+
+/* Validation states */
+.field.is-valid .field__input {
+  border-color: rgba(0, 230, 118, 0.45);
+}
+.field.is-invalid .field__input {
+  border-color: rgba(244, 63, 94, 0.65);
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.field__msg {
+  display: block;
+  margin-top: 0.4rem;
+  min-height: 1.05rem;
+  font-size: 0.75rem;
+  color: #fb7185;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
+}
+
+.field.is-invalid .field__msg {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.field.is-valid .field__msg {
+  color: var(--emerald);
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Password strength meter */
+.pw-meter {
+  margin-top: 0.6rem;
+}
+
+.pw-meter__track {
+  display: flex;
+  gap: 5px;
+}
+
+.pw-meter__seg {
+  flex: 1;
+  height: 3px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  transition: background 0.45s var(--ease-out), box-shadow 0.45s ease;
+}
+
+.pw-meter__label {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--faint);
+  letter-spacing: 0.04em;
+}
+
+/* Checkbox */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.check input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.check__box {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  border-radius: 6px;
+  border: 1px solid var(--stroke-strong);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  display: grid;
+  place-items: center;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.35s var(--ease-spring);
+}
+
+.check__box::after {
+  content: "\f00c";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.6rem;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
+}
+
+.check input:checked + .check__box {
+  background: linear-gradient(140deg, var(--purple), var(--blue));
+  border-color: transparent;
+}
+
+.check input:checked + .check__box::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.check input:focus-visible + .check__box {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* CAPTCHA placeholder — canvas-rendered challenge, not a real service */
+.captcha {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.captcha__canvas {
+  width: 148px;
+  height: 50px;
+  border-radius: 12px;
+  border: 1px solid var(--stroke);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  flex: none;
+}
+
+.captcha__refresh {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.captcha .field {
+  flex: 1 1 130px;
+}
+
+/* Success overlay shown after a form completes */
+.form-success {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  text-align: center;
+  padding: 2rem;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--bg-1) 86%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.form-success.is-on {
+  display: flex;
+}
+
+.form-success .lottie-box {
+  width: 150px;
+  height: 150px;
+}
+
+/* ------------------------------------------------------------
+   7. Toast
+   ------------------------------------------------------------ */
+.toasts {
+  position: fixed;
+  z-index: 1050;
+  bottom: 1.6rem;
+  right: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  pointer-events: none;
+  max-width: min(92vw, 400px);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-2) 90%, transparent);
+  border: 1px solid var(--stroke-strong);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.88rem;
+  pointer-events: auto;
+  overflow: hidden;
+  position: relative;
+}
+
+.toast__icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  color: #fff;
+}
+
+.toast--success .toast__icon {
+  background: linear-gradient(140deg, var(--emerald), #0ea472);
+}
+.toast--info .toast__icon {
+  background: linear-gradient(140deg, var(--blue), var(--purple));
+}
+.toast--error .toast__icon {
+  background: linear-gradient(140deg, #fb7185, #e11d48);
+}
+
+.toast__bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--blue), var(--pink));
+}
+
+/* ------------------------------------------------------------
+   8. Marquee
+   ------------------------------------------------------------ */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--stroke);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.marquee__track {
+  display: flex;
+  gap: 2.6rem;
+  width: max-content;
+  will-change: transform;
+}
+
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.marquee__item i {
+  font-size: 0.5em;
+  color: var(--purple);
+}
+
+/* ------------------------------------------------------------
+   9. Accordion (FAQ)
+   ------------------------------------------------------------ */
+.acc {
+  border-top: 1px solid var(--stroke);
+}
+
+.acc__item {
+  border-bottom: 1px solid var(--stroke);
+}
+
+.acc__btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem 0.4rem;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  /* `translate`, not `padding-left`. Animating padding reflows the accordion
+     and everything below it on every hover; a transform is composited. */
+  transition: color 0.35s ease, transform 0.45s var(--ease-out);
+}
+
+.acc__label {
+  transition: transform 0.45s var(--ease-out);
+}
+
+.acc__btn:hover,
+.acc__item.is-open .acc__btn {
+  color: var(--text);
+}
+
+/* Only the label slides, so the chevron stays pinned to the right edge. */
+.acc__btn:hover .acc__label,
+.acc__item.is-open .acc__label {
+  transform: translateX(0.85rem);
+}
+
+.acc__icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--stroke);
+  font-size: 0.75rem;
+  transition: transform 0.5s var(--ease-out), background 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.acc__item.is-open .acc__icon {
+  transform: rotate(135deg);
+  background: linear-gradient(140deg, var(--purple), var(--blue));
+  border-color: transparent;
+  color: #fff;
+}
+
+.acc__panel {
+  height: 0;
+  overflow: hidden;
+}
+
+.acc__panel p {
+  padding: 0 3rem 1.7rem 0.4rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 74ch;
+}
+
+/* ------------------------------------------------------------
+   10. Footer
+   ------------------------------------------------------------ */
+.footer {
+  position: relative;
+  padding-top: clamp(4rem, 9vw, 7rem);
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--stroke);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg-0), var(--bg-1));
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 1.3fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.footer__col h4 {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 1.25rem;
+}
+
+.footer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+}
+
+.footer__about p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  max-width: 42ch;
+  margin-block: 1rem 1.6rem;
+}
+
+.socials {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.newsletter {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.6rem;
+}
+
+.newsletter .field {
+  flex: 1;
+}
+
+.footer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--stroke);
+  font-size: 0.82rem;
+  color: var(--faint);
+}
+
+/* Oversized wordmark bleeding off the bottom edge */
+.footer__wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.5rem, 17vw, 15rem);
+  line-height: 0.78;
+  text-transform: uppercase;
+  letter-spacing: -0.05em;
+  text-align: center;
+  margin-top: 2.5rem;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.12);
+  user-select: none;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .footer__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Back to top */
+.to-top {
+  position: fixed;
+  right: 1.6rem;
+  bottom: 1.6rem;
+  z-index: 180;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg-2) 80%, transparent);
+  border: 1px solid var(--stroke-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  opacity: 0;
+  transform: translateY(20px) scale(0.85);
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.55s var(--ease-spring),
+    box-shadow 0.4s ease;
+}
+
+.to-top.is-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.to-top:hover {
+  box-shadow: var(--glow-purple);
+  border-color: var(--purple);
+}
+
+/* progress ring around the button */
+.to-top svg {
+  position: absolute;
+  inset: -1px;
+  transform: rotate(-90deg);
+}
+
+.to-top circle {
+  fill: none;
+  stroke: var(--purple);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+}
+
+/* ------------------------------------------------------------
+   11. Page transition overlay
+   ------------------------------------------------------------ */
+.pt {
+  position: fixed;
+  inset: 0;
+  z-index: 1005;
+  display: flex;
+  pointer-events: none;
+}
+
+.pt i {
+  flex: 1;
+  background: var(--bg-1);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+/* Lottie wrapper — keeps layout stable before the player boots */
+.lottie-box {
+  display: grid;
+  place-items: center;
+}
+
+.lottie-box svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------
+   12. Account menu
+
+   Replaces the old row of Sign In / Forgot Password / Sign Up items.
+
+   Three separate top-level entries was wrong for two reasons: it gave
+   account actions the same visual weight as site navigation, and it put
+   "Forgot Password" — a recovery step that only exists in the context of
+   signing in — on the top bar as if it were a destination.
+
+   Everything account-related now lives behind one trigger, and password
+   recovery sits inside the signed-out panel where it belongs.
+   ------------------------------------------------------------ */
+.acct {
+  position: relative;
+}
+
+.acct__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.4rem;
+  border-radius: 99px;
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  color: var(--muted);
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+
+.acct__trigger:hover,
+.acct__trigger[aria-expanded="true"] {
+  color: var(--text);
+  border-color: var(--stroke-strong);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.acct__face {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--purple), var(--blue));
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.acct__caret {
+  font-size: 0.6rem;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.acct__trigger[aria-expanded="true"] .acct__caret {
+  transform: rotate(180deg);
+}
+
+/* Panel */
+.acct__menu {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 60;
+  width: min(300px, calc(100vw - 2rem));
+  padding: 1.1rem;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-1) 94%, transparent);
+  border: 1px solid var(--stroke-strong);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 1);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out), transform 0.4s var(--ease-out);
+}
+
+.acct.is-open .acct__menu {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.acct__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.acct__avatar {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--purple), var(--blue));
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.acct__who { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.acct__hello { font-size: 0.78rem; color: var(--faint); }
+.acct__name {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sign up / Sign in pair — the two primary actions, side by side */
+.acct__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.acct__pair .btn { padding-inline: 0.6rem; }
+
+.acct__links { display: flex; flex-direction: column; gap: 0.1rem; }
+
+.acct__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.6rem;
+  margin-inline: -0.6rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+.acct__link:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+
+.acct__link i:first-child { width: 18px; text-align: center; font-size: 0.85rem; opacity: 0.8; }
+.acct__link .acct__chev { margin-left: auto; font-size: 0.62rem; opacity: 0.45; }
+
+.acct__sep {
+  height: 1px;
+  margin: 0.7rem 0;
+  background: var(--stroke);
+}
+
+/* Recovery link — deliberately the quietest thing in the panel */
+.acct__recover {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.76rem;
+  color: var(--faint);
+  text-align: center;
+  transition: color 0.25s ease;
+}
+.acct__recover:hover { color: var(--muted); }
+
+.acct__danger:hover { color: #fb7185; background: rgba(251, 113, 133, 0.1); }
+
+@media (max-width: 1180px) {
+  /* The burger owns navigation below this width; the account menu would be
+     a second competing panel, so it collapses into the drawer instead. */
+  .acct { display: none; }
+}

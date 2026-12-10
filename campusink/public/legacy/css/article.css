@@ -1,0 +1,514 @@
+/* ============================================================
+   CampusInk — article.css
+   The reading experience: masthead, prose, action rail, comments.
+
+   The one rule that governs this file: reading comes first. Every effect
+   elsewhere on the site is subordinate to line length, rhythm and contrast
+   here. Nothing animates while you read.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   Reading progress — the only fixed motion on the page
+   ------------------------------------------------------------ */
+.read-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  z-index: 210;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  pointer-events: none;
+}
+
+.read-progress i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--blue), var(--purple), var(--pink));
+  box-shadow: 0 0 12px -2px var(--accent, #8b5cf6);
+}
+
+/* ------------------------------------------------------------
+   Masthead
+   ------------------------------------------------------------ */
+.art-head {
+  padding-top: clamp(8rem, 16vh, 12rem);
+  position: relative;
+  z-index: 10;
+}
+
+.art-head__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  max-width: 1000px;
+}
+
+/* Large but not display-scale: a headline has to be readable as a sentence,
+   not consumed as a graphic like the homepage type. */
+.art-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 1rem + 4.4vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+
+.art-standfirst {
+  font-size: clamp(1.05rem, 1rem + 0.5vw, 1.35rem);
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.art-byline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.6rem;
+  font-size: 0.84rem;
+  color: var(--faint);
+}
+
+.art-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  transition: opacity 0.3s ease;
+}
+.art-author:hover { opacity: 0.75; }
+
+.art-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.art-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+/* Cover: wide, letterboxed, bleeding past the text column */
+.art-cover {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  margin-inline: auto;
+  width: min(1400px, calc(100% - 2 * var(--gutter)));
+  aspect-ratio: 21 / 9;
+  border-radius: clamp(18px, 2vw, 28px);
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  position: relative;
+}
+
+.art-cover .art { position: absolute; inset: -10%; }
+
+/* ------------------------------------------------------------
+   Layout: a narrow reading column with a rail beside it
+   ------------------------------------------------------------ */
+.art-layout {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+  padding-top: clamp(3rem, 7vw, 5rem);
+}
+
+.art-rail {
+  position: sticky;
+  top: 40vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.art-rail__count {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  margin-top: -0.35rem;
+}
+
+/* ------------------------------------------------------------
+   Prose
+   ------------------------------------------------------------ */
+.art-body {
+  /* ~68 characters. The single most important number in this file. */
+  max-width: 68ch;
+  font-size: clamp(1.02rem, 1rem + 0.25vw, 1.15rem);
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--text) 86%, transparent);
+}
+
+.art-body > * + * { margin-top: 1.35em; }
+
+.art-body h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 1rem + 1.4vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-top: 2.4em;
+  margin-bottom: 0.1em;
+}
+
+.art-body h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.45rem);
+  color: var(--text);
+  margin-top: 2em;
+}
+
+/* A hairline above each H2 gives the article visible chapters. */
+.art-body h2::before {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent, #8b5cf6), transparent);
+  margin-bottom: 0.9em;
+}
+
+.art-body a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 0.3s ease;
+}
+.art-body a:hover { color: var(--pink); }
+
+.art-body strong { color: var(--text); font-weight: 600; }
+
+.art-body ul,
+.art-body ol { padding-left: 1.4em; }
+.art-body ul { list-style: disc; }
+.art-body ol { list-style: decimal; }
+.art-body li { margin-top: 0.5em; }
+.art-body li::marker { color: var(--accent, #8b5cf6); }
+
+.art-body blockquote {
+  border-left: 2px solid var(--accent, #8b5cf6);
+  padding: 0.2em 0 0.2em 1.4em;
+  font-size: 1.1em;
+  line-height: 1.55;
+  color: var(--text);
+  font-style: italic;
+}
+
+.art-body img {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--stroke);
+}
+
+.art-body figcaption {
+  font-size: 0.82rem;
+  color: var(--faint);
+  text-align: center;
+  margin-top: 0.7em;
+}
+
+/* Inline code */
+.art-body :not(pre) > code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.15em 0.42em;
+  border-radius: 6px;
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px solid rgba(139, 92, 246, 0.24);
+  color: color-mix(in srgb, var(--purple) 55%, var(--text));
+}
+
+/* Code blocks break out slightly wider than the prose column, which keeps
+   long lines from wrapping awkwardly without hurting the text measure. */
+.art-body pre {
+  position: relative;
+  margin-inline: clamp(0rem, -2vw, 0rem);
+  width: min(100%, 78ch);
+  padding: 1.3rem 1.4rem;
+  border-radius: 16px;
+  background: var(--bg-2);
+  border: 1px solid var(--stroke);
+  overflow-x: auto;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.art-body pre code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  background: none;
+  border: none;
+  padding: 0;
+  color: color-mix(in srgb, var(--text) 90%, transparent);
+}
+
+/* Language badge, driven by the class the sanitiser allows through. */
+.art-body pre::after {
+  content: attr(data-lang);
+  position: absolute;
+  top: 0.6rem;
+  right: 0.8rem;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.art-body hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--stroke-strong), transparent);
+  margin-block: 2.5em;
+}
+
+.art-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.art-body th,
+.art-body td {
+  border: 1px solid var(--stroke);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+}
+.art-body th { background: color-mix(in srgb, var(--text) 4%, transparent); font-weight: 600; }
+
+/* ------------------------------------------------------------
+   After the article: tags + author card
+   ------------------------------------------------------------ */
+.art-after {
+  grid-column: 2;
+  max-width: 68ch;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.art-tags { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 99px;
+  border: 1px solid var(--stroke);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  font-size: 0.78rem;
+  color: var(--muted);
+  transition: color 0.3s ease, border-color 0.3s ease, transform 0.4s var(--ease-out);
+}
+.tag-chip:hover {
+  color: var(--text);
+  border-color: var(--stroke-strong);
+  transform: translateY(-2px);
+}
+
+.author-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.2rem;
+  align-items: center;
+  padding: 1.6rem;
+  transform-style: preserve-3d;
+}
+
+.author-card__avatar { width: 60px; height: 60px; font-size: 1.1rem; }
+
+.author-card__body { display: flex; flex-direction: column; gap: 0.35rem; }
+.author-card__body h3 { font-size: 1.15rem; letter-spacing: -0.02em; }
+.author-card__body p { font-size: 0.88rem; color: var(--muted); }
+
+.author-card__stats {
+  display: flex;
+  gap: 1.1rem;
+  font-size: 0.76rem;
+  color: var(--faint);
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 800px) {
+  .art-layout { grid-template-columns: 1fr; }
+  .art-after { grid-column: 1; }
+  /* The rail becomes a horizontal bar pinned to the bottom on small screens. */
+  .art-rail {
+    position: fixed;
+    inset: auto 0 0 0;
+    top: auto;
+    flex-direction: row;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: 0.8rem;
+    background: color-mix(in srgb, var(--bg-1) 90%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--stroke);
+    z-index: 130;
+  }
+  .art-rail__count { margin: 0; align-self: center; }
+  .art-comments { padding-bottom: 5rem; }
+  .author-card { grid-template-columns: auto minmax(0, 1fr); }
+  .author-card .btn { grid-column: 1 / -1; }
+}
+
+/* ------------------------------------------------------------
+   Comments
+   ------------------------------------------------------------ */
+.art-comments { padding-block: clamp(4rem, 10vh, 8rem); }
+
+.comment-form { padding: 1.3rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.comment-form__foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+.comment-signin {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--stroke);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.comment-signin a { color: var(--blue); font-weight: 600; }
+
+.comment-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+
+.comment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 1.15rem 1.3rem;
+  border-radius: 18px;
+  border: 1px solid var(--stroke);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--text) 5%, transparent), color-mix(in srgb, var(--text) 1.8%, transparent));
+  transition: border-color 0.35s ease;
+}
+.comment:hover { border-color: var(--stroke-strong); }
+
+/* Replies indent once and get a connector line — one level only, so a long
+   thread never marches off the right edge. */
+.comment--reply {
+  margin-left: clamp(1.2rem, 4vw, 3rem);
+  position: relative;
+  background: color-mix(in srgb, var(--text) 2.2%, transparent);
+}
+.comment--reply::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * clamp(0.7rem, 2vw, 1.5rem));
+  top: -0.5rem;
+  bottom: 50%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--stroke-strong));
+}
+
+.comment__head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.comment__name { font-size: 0.88rem; font-weight: 600; }
+.comment__handle,
+.comment__time { font-size: 0.75rem; color: var(--faint); }
+
+.comment__body {
+  font-size: 0.93rem;
+  line-height: 1.62;
+  color: color-mix(in srgb, var(--text) 82%, transparent);
+  margin-top: 0.45rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment__body .mention { color: var(--blue); font-weight: 500; }
+
+.comment__actions {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+}
+
+.comment__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--faint);
+  transition: color 0.3s ease, transform 0.35s var(--ease-spring);
+}
+.comment__action:hover { color: var(--text); }
+.comment__action.is-liked { color: var(--pink); }
+.comment__action:active { transform: scale(0.94); }
+
+.comment--deleted .comment__body { color: var(--faint); font-style: italic; }
+
+.comment-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Inline reply box */
+.reply-box { margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.reply-box .btn { align-self: flex-start; }
+
+/* ------------------------------------------------------------
+   Skeleton — shimmer while the article loads
+   ------------------------------------------------------------ */
+.art-skeleton { padding-top: clamp(8rem, 16vh, 12rem); }
+.art-skeleton .wrap { display: flex; flex-direction: column; gap: 1rem; max-width: 1000px; }
+
+.sk {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.04) 30%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 70%
+  );
+  background-size: 220% 100%;
+  animation: skShimmer 1.5s linear infinite;
+}
+
+.sk--label { width: 120px; height: 12px; }
+.sk--title { width: 100%; max-width: 820px; height: clamp(38px, 6vw, 70px); border-radius: 12px; }
+.sk--meta { width: 300px; height: 16px; margin-top: 0.6rem; }
+.sk--media { width: 100%; aspect-ratio: 21/9; border-radius: 24px; margin-top: 1.5rem; }
+.sk--line { width: 100%; max-width: 68ch; height: 14px; }
+
+@keyframes skShimmer {
+  to { background-position: -220% 0; }
+}
+
+:root[data-reduced-motion="true"] .sk { animation: none; }
+
+/* ------------------------------------------------------------
+   Not found
+   ------------------------------------------------------------ */
+.art-missing {
+  min-height: 70svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  text-align: center;
+  padding: 8rem var(--gutter) 4rem;
+}
+.art-missing p { color: var(--muted); }
